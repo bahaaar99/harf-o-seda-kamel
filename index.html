@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حرف و صدا | الفبای کامل</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7f5fa;color:#13294b;font:18px Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;padding:24px 16px}header{display:flex;align-items:center;gap:14px;margin-bottom:18px}header span{background:#244e9e;color:white;border-radius:16px;padding:10px 17px;font-size:26px}h1,h2,p{margin:0}h1{font-size:28px}nav,.row{display:flex;gap:10px;flex-wrap:wrap}nav{margin-bottom:14px}button{font:inherit;font-weight:bold;border:0;border-radius:16px;padding:12px 16px;min-height:52px;background:#e9efff;color:#193873;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #192e50;outline-offset:3px}button[aria-pressed=true],.primary{background:#244e9e;color:#fff}nav button{flex:1;white-space:nowrap}section{background:white;border-radius:27px;padding:clamp(16px,4vw,32px);text-align:center;box-shadow:0 10px 28px #183b6815}h2{font-size:23px;margin-bottom:18px}.row{justify-content:center}.letters button{min-width:70px;font-size:30px}.display{background:#e2f6ed;border-radius:23px;margin:18px 0;padding:10px;min-height:140px;display:grid;place-content:center;gap:7px}.glyph{font-size:clamp(62px,15vw,110px);line-height:1.15;font-weight:bold;color:#125949}.vowels button,.answers button{min-width:66px;font-size:32px}.notice{margin-top:12px;line-height:1.7;color:#495a75}button:disabled{opacity:.6;cursor:default}.notice:empty{display:none}#feedback{margin:16px 0;min-height:30px;line-height:1.5;font-weight:bold}.word{font-size:34px}.picture{font-size:50px}.success{color:#125949}
+
+.sign{display:inline-grid;justify-items:center;gap:3px;min-width:1em;padding-bottom:4px}
+.sign::after{content:"";width:84%;height:4px;background:currentColor;border-radius:8px;opacity:.78}
+.vowels button,.answers button{font-size:clamp(42px,9vw,64px);line-height:1.12;min-width:65px}
+.tone-0{--ink:#a32848;--paper:#ffe6ed}.tone-1{--ink:#1f559d;--paper:#e3efff}
+.tone-2{--ink:#176445;--paper:#def5e9}.tone-3{--ink:#743590;--paper:#f4e7fc}
+button[class*="tone-"]{color:var(--ink);background:var(--paper)}
+button[class*="tone-"][aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.glyph[class*="tone-"],.segments [class*="tone-"]{color:var(--ink)}
+.trace{position:relative;width:min(100%,170px);min-width:100px;height:44px;margin:0 auto;touch-action:none;cursor:ew-resize}
+.trace::before,.trace::after{content:"";position:absolute;inset-inline-start:0;top:18px;height:7px;border-radius:9px;pointer-events:none}
+.trace::before{width:100%;background:#bccdd2}.trace::after{width:var(--progress,0%);background:var(--ink,#125949)}
+.trace-label{font-size:16px;line-height:1.5;margin-bottom:9px}
+.segments{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.segment{font-size:36px;min-width:49px;background:#fff;border-radius:10px;padding:3px 5px;color:#125949}
+.segment .trace{width:100%;min-width:0;height:36px}
+.segment .trace::before,.segment .trace::after{top:12px}
+#typed{overflow-wrap:anywhere;font-size:clamp(48px,11vw,88px)}
+
+.subtitle{font-size:16px;color:#496480;margin-top:4px}
+.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px}
+.letters button{min-width:0;min-height:76px;padding:9px 5px;font-size:34px}
+.tone-shadda{--ink:#36445d;--paper:#edf1f7}.tone-4{--ink:#a24d10;--paper:#fff0d9}.tone-5{--ink:#086477;--paper:#e0f6ff}
+.vowels button{flex:1 0 27%;max-width:150px}
+.learn-card{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.learn-card button{flex:1 1 135px}
+.target-word{font-size:clamp(38px,8vw,60px);font-weight:bold;margin:8px 0;line-height:1.4}
+.success{background:#e2f6ed;border-radius:12px;padding:10px}
+#recordStatus{min-height:24px}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+main,section,#activity,.display,.row{min-width:0;max-width:100%}
+.display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}
+.display .glyph,#typed{max-width:100%;overflow-wrap:anywhere;min-width:0}
+button{max-width:100%}
+@media(max-width:600px){
+  body{font-size:15px}
+  main{padding:10px 8px}
+  header{gap:9px;margin-bottom:9px}
+  header span{padding:6px 11px;font-size:23px;border-radius:11px}
+  h1{font-size:22px}
+  .subtitle{font-size:13px;margin-top:2px}
+  nav{gap:5px;margin-bottom:8px}
+  nav button{flex:1 1 29%;min-height:43px;font-size:14px;padding:8px 5px;border-radius:10px}
+  section{padding:10px;border-radius:17px}
+  h2{font-size:18px;margin-bottom:10px;line-height:1.5}
+  button{min-height:44px;padding:8px 10px;border-radius:12px}
+  .row{gap:6px}
+  .letters{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .letters button{font-size:25px;line-height:1.1;min-height:47px;padding:4px 2px;border-radius:9px}
+  .sign{gap:2px;padding-bottom:2px}
+  .sign::after{height:3px}
+  .display{margin:10px 0;padding:7px;min-height:100px;border-radius:14px;gap:5px}
+  .glyph{font-size:clamp(48px,13vw,64px);line-height:1.1}
+  #typed{font-size:clamp(34px,10vw,50px)}
+  .trace{height:32px;min-width:80px;width:100%}
+  .trace::before,.trace::after{top:12px;height:5px}
+  .trace-label{font-size:13px;margin-bottom:4px}
+  .vowels button,.answers button{font-size:34px;min-width:0;padding:7px}
+  .vowels button{flex:1 1 27%;max-width:100px}
+  .learn-card{margin-top:8px;gap:6px}
+  .learn-card button{flex:1 1 112px}
+  .word,.target-word{font-size:30px}
+  .segments{gap:4px;max-width:100%}
+  .segment{font-size:26px;min-width:32px;padding:2px 4px}
+  .segment .trace{height:26px}
+  .segment .trace::before,.segment .trace::after{top:9px}
+  .notice{margin-top:8px;line-height:1.6}
+  #feedback{font-size:16px;margin:9px 0;min-height:24px}
+}
+@media(max-width:365px){.letters{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<main>
+<header><span aria-hidden="true">آ</span><div><h1>حرف و صدا</h1><p class="subtitle">الفبای کامل فارسی</p></div></header>
+<nav aria-label="بخش‌های بازی">
+<button data-mode="learn" aria-pressed="true">حرف‌ها</button>
+<button data-mode="sounds" aria-pressed="false">صداها</button>
+<button data-mode="mix" aria-pressed="false">ترکیب کن</button>
+<button data-mode="keyboard" aria-pressed="false">کلمه بساز</button>
+<button data-mode="quiz" aria-pressed="false">پیداش کن</button>
+</nav>
+<section>
+<div id="activity"></div>
+<p id="audioNotice" class="notice" role="status"></p>
+</section>
+<details style="margin-top:16px">
+<summary>ضبط صدا برای والدین</summary><p class="notice">برای هر حرف، صدا، ترکیب یا کلمه، روی بلندگوی آن بزنید و سپس صدای خودتان را ضبط کنید. ضبط‌ها فقط روی همین دستگاه می‌مانند.</p>
+<div class="row"><button data-record-phrase="0">ضبط «آفرین، درست زدی!»</button><button data-record-phrase="1">ضبط «دوباره تلاش کن»</button></div>
+<p id="recordPrompt" class="notice">اول در بازی یک دکمهٔ صدا را بزنید.</p>
+<div class="row"><button id="record" disabled>🎙️ شروع ضبط</button></div>
+<p id="recordStatus" class="notice" role="status"></p>
+</details>
+</main>
+<script>window.persianClips = {"ماه": "data:audio/mpeg;base64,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"};</script>
+<script>
+const activity = document.querySelector('#activity');
+const notice = document.querySelector('#audioNotice');
+const speech = window.speechSynthesis;
+const letters = {
+  ا:['الف','اَنار','🍎'], آ:['آ','آب','💧'], ب:['بِ','باد','🍃'], پ:['پِ','پَر','🪶'],
+  ت:['تِ','توت','🍓'], ث:['ثِ','ثَمَر','🍎'], ج:['جیم','جوجه','🐥'], چ:['چِ','چای','☕'],
+  ح:['حِ','حَلقه','💍'], خ:['خِ','خانه','🏠'], د:['دال','دَر','🚪'], ذ:['ذال','ذُرّت','🌽'],
+  ر:['رِ','رود','🏞️'], ز:['زِ','زَنبور','🐝'], ژ:['ژِ','ژِله','🍮'], س:['سین','سَبَد','🧺'],
+  ش:['شین','شیر','🦁'], ص:['صاد','صَدف','🐚'], ض:['ضاد','ضَرب','✖️'], ط:['طا','طوطی','🦜'],
+  ظ:['ظا','ظَرف','🍽️'], ع:['عین','عَسَل','🍯'], غ:['غین','غار','⛰️'], ف:['فِ','فیل','🐘'],
+  ق:['قاف','قاشُق','🥄'], ک:['کاف','کَبوتر','🕊️'], گ:['گاف','گُل','🌷'], ل:['لام','لیمو','🍋'],
+  م:['میم','ماه','🌙'], ن:['نون','نان','🍞'], و:['واو','وَرزش','⚽'], ه:['هِ','هُلو','🍑'], ی:['یِ','یَخ','🧊']
+};
+const keyboard = Object.keys(letters);
+const examples = ['آب','باد','نان','دَر','گُل','باران','مادر','رود','یاد','ما','کتاب','پرنده','سیب','خورشید'];
+const goals = [['آب','💧'],['نان','🍞'],['دَر','🚪'],['گُل','🌷'],['باد','🍃'],['رود','🏞️'],['سَبَد','🧺'],['مادر','👩'],...Object.values(letters).map(([,word,icon]) => [word,icon])];
+const messages = ['آفرین، درست زدی!', 'دوباره تلاش کن'];
+let goal = 0;
+let practice = true;
+let solved = false;
+let typed = '';
+const clips = window.persianClips || {};
+let player;
+let audioText = '';
+let audioKey = '';
+let recorder;
+let requestingMic = false;
+let recordTimer;
+const recordButton = document.querySelector('#record');
+const recordPrompt = document.querySelector('#recordPrompt');
+const recordStatus = document.querySelector('#recordStatus');
+
+function recordingKey(value) { return 'harf-o-seda-kamel:voice:' + value; }
+function openVoiceDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('harf-o-seda-kamel', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('voices');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function writeVoice(key, data) {
+  const db = await openVoiceDB();
+  try {
+    await new Promise((resolve,reject) => {
+      const transaction = db.transaction('voices','readwrite');
+      transaction.objectStore('voices').put(data,key);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally { db.close(); }
+}
+const savedVoices = new Map();
+async function loadVoices() {
+  const db = await openVoiceDB();
+  try {
+    await new Promise((resolve,reject) => {
+      const request = db.transaction('voices').objectStore('voices').openCursor();
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) { resolve(); return; }
+        savedVoices.set(cursor.key,cursor.value);
+        cursor.continue();
+      };
+    });
+  } finally { db.close(); }
+}
+loadVoices().catch(() => {});
+
+document.querySelectorAll('[data-record-phrase]').forEach(button => {
+  button.addEventListener('click', () => speak(messages[Number(button.dataset.recordPhrase)]));
+});
+
+recordButton.addEventListener('click', async () => {
+  if (recorder?.state === 'recording') {
+    recorder.stop();
+    return;
+  }
+  if (requestingMic || !audioText) return;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    recordStatus.textContent = 'ضبط صدا در این مرورگر در دسترس نیست.';
+    return;
+  }
+  const value = audioText;
+  const key = audioKey;
+  let stream;
+  requestingMic = true;
+  recordButton.disabled = true;
+  recordStatus.textContent = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    player?.pause();
+    speech?.cancel();
+    const parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data); };
+    recorder.onstop = () => {
+      clearTimeout(recordTimer);
+      stream.getTracks().forEach(track => track.stop());
+      recordButton.textContent = '🎙️ شروع ضبط';
+      recordButton.disabled = true;
+      if (!parts.length) {
+        recordStatus.textContent = 'صدایی ضبط نشد. دوباره امتحان کنید.';
+        recordButton.disabled = false;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          await writeVoice(recordingKey(key), reader.result);
+          savedVoices.set(recordingKey(key), reader.result);
+          recordStatus.textContent = 'صدای «' + value + '» روی همین دستگاه ذخیره شد.';
+        } catch {
+          recordStatus.textContent = 'ذخیرهٔ صدا روی این دستگاه ممکن نبود.';
+        } finally {
+          recordButton.disabled = false;
+        }
+      };
+      reader.onerror = () => {
+        recordStatus.textContent = 'خواندن صدای ضبط‌شده ممکن نبود.';
+        recordButton.disabled = false;
+      };
+      reader.readAsDataURL(new Blob(parts, {type:recorder.mimeType || parts[0].type}));
+    };
+    recorder.start();
+    recordTimer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 4000);
+    recordButton.textContent = 'توقف و ذخیره';
+    recordStatus.textContent = 'در حال ضبط «' + value + '»';
+    recordButton.disabled = false;
+  } catch {
+    stream?.getTracks().forEach(track => track.stop());
+    recordStatus.textContent = 'میکروفن در دسترس نیست. اجازهٔ میکروفن را در مرورگر بررسی کنید.';
+    recordButton.disabled = false;
+  } finally {
+    requestingMic = false;
+  }
+});
+
+const marks = ['َ','ِ','ُ','ا','و','ی'];
+const vowelSigns = ['اَ','اِ','اُ','آ','او','ای'];
+const vowelLabels = ['ـَ','ـِ','ـُ','آ','او','ای'];
+const rounds = [[0,2],[1,0],[2,1],[3,4],[4,5],[5,3]];
+const consonants = Object.keys(letters).filter(item => !['آ','ا'].includes(item));
+function syllableFor(character, index) {
+  return character === 'ا' || character === 'آ' ? vowelSigns[index] : character + marks[index];
+}
+let mode = 'learn';
+let letter = 'ا';
+let soundIndex = 0;
+let selected = null;
+let round = 0;
+
+function speak(value, soundKey = value) {
+  if (recorder?.state === 'recording') return;
+  audioText = value;
+  audioKey = soundKey;
+  recordPrompt.textContent = 'ضبط ' + (soundKey.startsWith('sound:') ? 'صدای نشانهٔ ' : 'تلفظ ') + '«' + value + '»';
+  if (!requestingMic) recordButton.disabled = false;
+  if (player) player.pause();
+  speech?.cancel();
+  const clip = savedVoices.get(recordingKey(soundKey)) || clips[soundKey];
+  if (soundKey.startsWith('sound:') && !clip) {
+    notice.textContent = 'صدای جداگانهٔ این نشانه را در بخش والدین ضبط کنید.';
+    return;
+  }
+  if (clip) {
+    speech?.cancel();
+    player = new Audio(clip);
+    notice.textContent = '';
+    player.play().catch(() => { notice.textContent = 'صدا پخش نشد. دوباره روی دکمهٔ صدا بزن.'; });
+    return;
+  }
+  if (!speech || !window.SpeechSynthesisUtterance) {
+    notice.textContent = 'پخش صدا در این مرورگر در دسترس نیست.';
+    return;
+  }
+  const voice = speech.getVoices().find(item => /^fa(?:[-_]|$)/i.test(item.lang));
+  if (!voice) {
+    notice.textContent = 'صدای فارسی برای این نوشته در دسترس نیست. می‌توانید تلفظش را در بخش «ضبط صدا برای والدین» ضبط کنید.';
+    return;
+  }
+  notice.textContent = '';
+  speech.cancel();
+  const utterance = new SpeechSynthesisUtterance(value);
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
+  utterance.rate = 0.8;
+  utterance.onerror = event => {
+    if (!['interrupted','canceled'].includes(event.error)) notice.textContent = 'پخش صدا انجام نشد.';
+  };
+  speech.speak(utterance);
+}
+function traceLine() {
+  return '<div class="trace" aria-hidden="true"></div>';
+}
+function sign(value) {
+  return '<span class="sign">' + value + '</span>';
+}
+function updateWord() {
+  document.querySelector('#typed').textContent = typed || '…';
+  document.querySelector('#segments').innerHTML = (typed.match(/.[َُِّ]?/gu) || []).map(part => {
+    const vowel = part.length > 1 ? marks.indexOf(part.at(-1)) : ({ا:3,آ:3,و:4,ی:5})[part] ?? -1;
+    return '<div class="segment tone-' + vowel + '">' + part + traceLine() + '</div>';
+  }).join('');
+  document.querySelector('#keyboardTraceLabel').hidden = !typed;
+  const check = document.querySelector('#checkWord');
+  if (check) check.disabled = !typed || solved;
+  for (const id of ['readWord','backspace','clearWord']) document.getElementById(id).disabled = !typed;
+}
+function render() {
+  if (mode === 'quiz' && !consonants.includes(letter)) letter = 'م';
+  const picker = '<div class="row letters">' + Object.keys(letters).filter(item => mode !== 'quiz' || consonants.includes(item)).map(item =>
+    '<button data-letter="' + item + '" aria-pressed="' + (item === letter) + '">' + sign(item) + '</button>'
+  ).join('') + '</div>';
+  if (mode === 'learn') {
+    const [name, word, icon] = letters[letter];
+    activity.innerHTML = '<h2>یک حرف انتخاب کن</h2>' + picker +
+      '<div class="display"><div class="glyph">' + letter + traceLine() + '</div><p class="trace-label">انگشتت رو از راست روی خط بکش.</p></div>' +
+      '<div class="learn-card"><button data-say="' + name + '">🔊 اسم حرف</button>' +
+      '<button data-say="' + letter + '" data-sound-key="' + (letter === 'آ' ? 'آ' : 'sound:' + letter) + '">🔊 صدای نشانه</button>' +
+      '<button class="word" data-say="' + word + '"><span aria-hidden="true">' + icon + '</span> ' + word + '</button></div>';
+  } else if (mode === 'sounds') {
+    activity.innerHTML = '<h2>شش صدای فارسی</h2>' +
+      '<div class="display"><div class="glyph tone-' + soundIndex + '">' + vowelSigns[soundIndex] + traceLine() + '</div><p class="trace-label">انگشتت رو از راست روی خط بکش.</p><button data-say="' + vowelSigns[soundIndex] + '">🔊 صدا رو بشنو</button></div>' +
+      '<div class="row vowels">' + vowelSigns.map((sound,index) =>
+      '<button class="tone-' + index + '" data-vowel="' + index + '" aria-pressed="' + (soundIndex === index) + '">' + sign(sound) + '</button>').join('') + '</div>';
+  } else if (mode === 'mix') {
+    const syllable = selected === null ? letter : syllableFor(letter, selected);
+    activity.innerHTML = '<h2>یک صدا به نشانه اضافه کن</h2>' + picker +
+      '<div class="display"><div class="glyph tone-' + selected + '">' + syllable + traceLine() + '</div><p class="trace-label">انگشتت رو از راست روی خط بکش.</p>' +
+      (selected === null ? '' : '<button data-say="' + syllable + '">🔊 ترکیب رو بشنو</button>') +
+      '</div><div class="row vowels">' + marks.map((mark,index) =>
+      '<button class="tone-' + index + '" data-mark="' + index + '" aria-pressed="' + (index === selected) + '">' + sign(vowelLabels[index]) + '</button>').join('') + '</div>';
+  } else if (mode === 'keyboard') {
+    const [target, icon] = goals[goal];
+    activity.innerHTML = '<h2>با لمس حرف‌ها کلمه بساز</h2>' +
+      '<div class="row"><button id="guidedWords" aria-pressed="' + practice + '">تمرین کلمه</button><button id="freeWords" aria-pressed="' + !practice + '">کلمه‌سازی آزاد</button></div>' +
+      (practice ? '<p class="notice">این کلمه رو بساز</p><p class="target-word"><span aria-hidden="true">' + icon + '</span> ' + target + '</p>' : '') +
+      '<div class="display"><output id="typed" class="glyph" aria-live="polite"></output><div id="segments" class="segments"></div><p id="keyboardTraceLabel" class="trace-label">برای هر نشانه، روی خطش از راست انگشت بکش.</p></div>' +
+      '<div class="row letters">' + keyboard.map(key => '<button data-key="' + key + '">' + sign(key) + '</button>').join('') + '</div>' +
+      '<div class="row vowels" style="margin-top:10px">' + [...marks.slice(0,3),'ّ'].map((mark,index) => '<button class="tone-' + (index === 3 ? 'shadda' : index) + '" data-accent="' + mark + '">' + sign('ـ' + mark) + '</button>').join('') + '</div>' +
+      '<div class="row" style="margin:16px 0"><button id="readWord" class="primary">🔊 کلمه رو بخون</button><button id="backspace">پاک کردن آخرین حرف</button><button id="clearWord">پاک کردن همه</button></div>' +
+      (practice ? '<div class="row"><button class="primary" id="checkWord">بررسی کلمه</button><button id="nextWord" hidden>کلمهٔ بعدی</button></div><p id="feedback" role="status"></p>' :
+      '<p class="notice">از این کلمه‌ها هم می‌تونی کمک بگیری</p><div class="row">' +
+      examples.map(word => '<button data-example="' + word + '">' + word + '</button>').join('') + '</div>');
+    updateWord();
+  } else {
+    const [target, other] = rounds[round];
+    const options = round % 2 ? [other,target] : [target,other];
+    activity.innerHTML = '<h2>گوش کن و پیداش کن</h2>' + picker +
+      '<div class="display"><button class="primary" data-say="' + letter + marks[target] + '">🔊 گوش کن</button></div>' +
+      '<div class="row answers">' + options.map(index => '<button data-answer="' + index + '">' +
+      sign(letter + marks[index]) + '</button>').join('') + '</div><p id="feedback" role="status"></p>' +
+      '<button class="primary" id="next" hidden>تمرین بعدی</button>';
+  }
+}
+document.querySelector('nav').addEventListener('click', event => {
+  const button = event.target.closest('[data-mode]');
+  if (!button) return;
+  if (player) player.pause();
+  speech?.cancel();
+  if (button.dataset.mode === 'keyboard' && solved) { typed = ''; solved = false; }
+  mode = button.dataset.mode;
+  notice.textContent = '';
+  document.querySelectorAll('[data-mode]').forEach(item => item.setAttribute('aria-pressed', item === button));
+  render();
+});
+function paintTrace(line, x) {
+  const bounds = line.getBoundingClientRect();
+  const percentage = Math.min(100, Math.max(0, 100 * (bounds.right - x) / bounds.width));
+  line.style.setProperty('--progress', percentage + '%');
+}
+activity.addEventListener('pointerdown', event => {
+  const line = event.target.closest('.trace');
+  if (!line || event.button !== 0) return;
+  line.setPointerCapture(event.pointerId);
+  paintTrace(line, event.clientX);
+});
+activity.addEventListener('pointermove', event => {
+  const line = event.target.closest('.trace');
+  if (line?.hasPointerCapture(event.pointerId)) paintTrace(line, event.clientX);
+});
+activity.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const {letter: chosen, say, mark, answer, vowel, soundKey} = button.dataset;
+  if (mode === 'keyboard') {
+    const {key, accent, example} = button.dataset;
+    if (['guidedWords','freeWords','nextWord'].includes(button.id)) {
+      if (button.id === 'nextWord') goal = (goal + 1) % goals.length;
+      else practice = button.id === 'guidedWords';
+      typed = '';
+      solved = false;
+      notice.textContent = '';
+      render();
+      return;
+    }
+    if (button.id === 'checkWord' && typed && !solved) {
+      const target = goals[goal][0];
+      const spelling = value => value.replace(/[َُِّ]/g, '');
+      solved = spelling(typed) === spelling(target) &&
+        (!/[َُِّ]/.test(typed) || typed === target);
+      const message = messages[solved ? 0 : 1];
+      const feedback = document.querySelector('#feedback');
+      feedback.textContent = message;
+      feedback.classList.toggle('success', solved);
+      document.querySelector('#nextWord').hidden = !solved;
+      button.disabled = solved;
+      speak(message);
+      return;
+    }
+    if (key || accent || example || ['clearWord','backspace'].includes(button.id)) {
+      solved = false;
+      if (practice) {
+        document.querySelector('#feedback').textContent = '';
+        document.querySelector('#nextWord').hidden = true;
+      }
+    }
+    if (key && typed.replace(/[َُِّ]/g, '').length < 14) typed += key;
+    if (accent && typed) typed = typed.replace(/[َُِّ]$/, '') + accent;
+    if (example) typed = example;
+    if (button.id === 'clearWord') typed = '';
+    if (button.id === 'backspace') typed = typed.replace(/.[َُِّ]?$/u, '');
+    if (button.id === 'readWord') speak(({در:'دَر', سبد:'سَبَد', یخ:'یَخ', ورزش:'وَرزش'})[typed] || typed);
+    else notice.textContent = '';
+    updateWord();
+    return;
+  }
+  if (vowel !== undefined) {
+    soundIndex = Number(vowel);
+    render();
+    speak(vowelSigns[soundIndex]);
+    return;
+  }
+  if (chosen) {
+    notice.textContent = '';
+    letter = chosen;
+    selected = null;
+    render();
+  } else if (say) {
+    speak(say, soundKey);
+  } else if (mark !== undefined) {
+    selected = Number(mark);
+    render();
+    activity.querySelector('[data-mark="' + mark + '"]').focus();
+    speak(syllableFor(letter, selected));
+  } else if (answer !== undefined) {
+    const correct = Number(answer) === rounds[round][0];
+    const feedback = document.querySelector('#feedback');
+    feedback.textContent = messages[correct ? 0 : 1];
+    speak(messages[correct ? 0 : 1]);
+    feedback.classList.toggle('success', correct);
+    if (correct) {
+      activity.querySelectorAll('[data-answer]').forEach(item => item.disabled = true);
+      document.querySelector('#next').hidden = false;
+    }
+  } else if (button.id === 'next') {
+    round = (round + 1) % rounds.length;
+    render();
+    activity.querySelector('[data-say]').focus();
+  }
+});
+render();
+</script>
+</html>
