@@ -3,7 +3,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حرف و صدا | الفبای کامل</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=2">
+<script>
+window.harfInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  window.harfInstallPrompt = event;
+  window.dispatchEvent(new Event('harf-install-ready'));
+});
+</script>
+
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#244e9e">
@@ -80,10 +89,10 @@ button{max-width:100%}
   #feedback{font-size:16px;margin:9px 0;min-height:24px}
 }
 @media(max-width:365px){.letters{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.device-controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#e7f5fa;border-bottom:1px solid #cadde6;font:15px Tahoma,Arial,sans-serif}.device-controls button{min-height:42px;padding:7px 12px;border-radius:10px}.device-controls button[hidden],.device-controls p[hidden]{display:none!important}.device-controls p{flex-basis:100%;text-align:center;font-size:14px;line-height:1.6;max-width:660px;margin:0}main{zoom:var(--app-zoom,1);min-width:0}main .display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}main .glyph,#typed{max-width:100%;min-width:0;overflow-wrap:anywhere}main[data-magnified="true"] .letters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+.device-controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#e7f5fa;border-bottom:1px solid #cadde6;font:15px Tahoma,Arial,sans-serif}.device-controls button{min-height:42px;padding:7px 12px;border-radius:10px} .device-controls a{display:inline-flex;align-items:center;padding:7px 10px;min-height:42px;color:#244e9e;background:#fff;border-radius:10px;font-weight:bold;text-decoration:none}.device-controls a[hidden],.device-controls button[hidden],.device-controls p[hidden]{display:none!important}.device-controls p{flex-basis:100%;text-align:center;font-size:14px;line-height:1.6;max-width:660px;margin:0}main{zoom:var(--app-zoom,1);min-width:0}main .display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}main .glyph,#typed{max-width:100%;min-width:0;overflow-wrap:anywhere}main[data-magnified="true"] .letters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
 </style>
 <div class="device-controls" aria-label="نصب و اندازهٔ صفحه">
-<button id="installApp" class="primary">⬇ نصب برنامه</button><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
+<button id="installApp" class="primary">⬇ نصب برنامه</button><a id="windowsLauncher" href="./install-windows.cmd" download="Harf-o-Seda-Setup.cmd" hidden>ساخت آیکون ویندوز</a><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
 <p id="installHelp" role="status" hidden></p></div>
 <main>
 <header><span aria-hidden="true">آ</span><div><h1>حرف و صدا</h1><p class="subtitle">الفبای کامل فارسی</p></div></header>
@@ -477,17 +486,51 @@ render();
 <script>
 (() => {
   const install=document.getElementById('installApp'),help=document.getElementById('installHelp');
-  let pendingPrompt=null;
   const standalone=window.matchMedia('(display-mode: standalone)');
-  function updateInstall(){install.hidden=standalone.matches||navigator.standalone===true;}
-  updateInstall();standalone.addEventListener?.('change',updateInstall);
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingPrompt=event;help.hidden=true;});
-  window.addEventListener('appinstalled',()=>{pendingPrompt=null;install.hidden=true;help.hidden=false;help.textContent='برنامه نصب شد.';});
-  install.addEventListener('click',async()=>{
-    if(pendingPrompt){const prompt=pendingPrompt;pendingPrompt=null;try{await prompt.prompt();await prompt.userChoice;return;}catch{}}
+  const windows=/Windows/i.test(navigator.userAgent) || navigator.userAgentData?.platform==='Windows';
+  const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const fallback=document.getElementById('windowsLauncher');
+  let installed=false;
+  function updateInstall(){
+    const inApp=standalone.matches||navigator.standalone===true||installed;
+    install.hidden=inApp;
+    fallback.hidden=inApp||!windows;
+    install.textContent=window.harfInstallPrompt?'⬇ نصب وب‌اپ':(windows?'⬇ نصب برنامه':'⬇ نصب برنامه');
+  }
+  updateInstall();
+  standalone.addEventListener?.('change',updateInstall);
+  window.addEventListener('harf-install-ready',()=>{
+    updateInstall();
+    if(!help.hidden)help.textContent='نصب وب‌اپ آماده است. دوباره روی «نصب وب‌اپ» بزنید.';
+  });
+  window.addEventListener('appinstalled',()=>{
+    window.harfInstallPrompt=null;installed=true;updateInstall();
+    help.hidden=false;help.textContent='برنامه نصب شد.';
+  });
+  function explainLauncher(){
     help.hidden=false;
-    const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    help.textContent=appleMobile?'در Safari از دکمهٔ اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.':'در Chrome از منوی سه‌نقطه ⋮ گزینهٔ Cast, save, and share و سپس Install page as app را انتخاب کنید. اگر گزینه هنوز آماده نیست، کمی صبر کنید و دوباره امتحان کنید.';
+    help.textContent='فایل نصب ویندوز دانلود می‌شود. آن را از Downloads باز کنید تا آیکون بازی روی Desktop ساخته شود.';
+  }
+  fallback.addEventListener('click',explainLauncher);
+  install.addEventListener('click',async()=>{
+    const prompt=window.harfInstallPrompt;
+    if(prompt){
+      window.harfInstallPrompt=null;
+      try{
+        await prompt.prompt();
+        const choice=await prompt.userChoice;
+        if(choice.outcome==='accepted'){
+          installed=true;updateInstall();
+          help.hidden=false;help.textContent='برنامه نصب شد.';
+        }else{
+          updateInstall();help.hidden=false;help.textContent='نصب لغو شد. می‌توانید دوباره از گزینهٔ ساخت آیکون استفاده کنید.';
+        }
+        return;
+      }catch{updateInstall();}
+    }
+    if(windows){fallback.click();return;}
+    help.hidden=false;
+    help.textContent=appleMobile?'در Safari از دکمهٔ اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.':'در مرورگر پشتیبان نصب، کمی در صفحه بمانید تا دکمهٔ نصب آماده شود.';
   });
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline setup:',error));
   const main=document.querySelector('main'),out=document.getElementById('zoomOut'),reset=document.getElementById('zoomReset'),plus=document.getElementById('zoomIn');
