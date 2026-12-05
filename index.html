@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حرف و صدا | الفبای کامل</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=4">
 <script>
 window.harfInstallPrompt = null;
 window.addEventListener('beforeinstallprompt', event => {
@@ -89,11 +89,11 @@ button{max-width:100%}
   #feedback{font-size:16px;margin:9px 0;min-height:24px}
 }
 @media(max-width:365px){.letters{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.device-controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#e7f5fa;border-bottom:1px solid #cadde6;font:15px Tahoma,Arial,sans-serif}.device-controls button{min-height:42px;padding:7px 12px;border-radius:10px} .device-controls a{display:inline-flex;align-items:center;padding:7px 10px;min-height:42px;color:#244e9e;background:#fff;border-radius:10px;font-weight:bold;text-decoration:none}.device-controls a[hidden],.device-controls button[hidden],.device-controls p[hidden],.device-controls div[hidden]{display:none!important}.device-controls #installGuide{flex-basis:100%;text-align:center;line-height:1.7}.device-controls #installGuide button{margin-top:5px}.device-controls p{flex-basis:100%;text-align:center;font-size:14px;line-height:1.6;max-width:660px;margin:0}main{zoom:var(--app-zoom,1);min-width:0}main .display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}main .glyph,#typed{max-width:100%;min-width:0;overflow-wrap:anywhere}main[data-magnified="true"] .letters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+.device-controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#e7f5fa;border-bottom:1px solid #cadde6;font:15px Tahoma,Arial,sans-serif}.device-controls button{min-height:42px;padding:7px 12px;border-radius:10px} .device-controls a[hidden],.device-controls button[hidden],.device-controls p[hidden],.device-controls div[hidden]{display:none!important}.device-controls p{flex-basis:100%;text-align:center;font-size:14px;line-height:1.6;max-width:660px;margin:0}main{zoom:var(--app-zoom,1);min-width:0}main .display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}main .glyph,#typed{max-width:100%;min-width:0;overflow-wrap:anywhere}main[data-magnified="true"] .letters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
 </style>
 <div class="device-controls" aria-label="نصب و اندازهٔ صفحه">
-<button id="installApp" type="button" class="primary" aria-controls="installGuide" aria-expanded="false">⬇ نصب بازی</button><a id="windowsLauncher" href="./install-windows.cmd" download="Harf-o-Seda-Setup.cmd" hidden>ساخت آیکون ویندوز</a><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
-<div id="installGuide" hidden><p id="installMessage" role="status"></p><p id="installDesktop" hidden></p><button id="installClose" type="button">بستن</button></div></div>
+<button id="installApp" type="button" class="primary">⬇ نصب بازی</button><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
+<p id="installStatus" role="status" hidden></p></div>
 <main>
 <header><span aria-hidden="true">آ</span><div><h1>حرف و صدا</h1><p class="subtitle">الفبای کامل فارسی</p></div></header>
 <nav aria-label="بخش‌های بازی">
@@ -486,96 +486,74 @@ render();
 <script>
 (() => {
 const installButton = document.getElementById('installApp');
-const installGuide = document.getElementById('installGuide');
+const installStatus = document.getElementById('installStatus');
 let installPrompt = window.harfInstallPrompt;
-const fallback = document.getElementById('windowsLauncher');
-const isWindows = /Windows/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Windows';
-function updateFallback(){fallback.hidden = !isWindows || installed;}
-
 let installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-function showInstallGuide(message, desktop = '') {
-  document.getElementById('installMessage').textContent = message;
-  document.getElementById('installDesktop').textContent = desktop;
-  document.getElementById('installDesktop').hidden = !desktop;
-  installGuide.hidden = false;
-  installButton.setAttribute('aria-expanded', 'true');
+const isWindows = /Windows/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Windows';
+
+function showInstallStatus(message) {
+  installStatus.textContent = message;
+  installStatus.hidden = false;
 }
-function installedMessage() {
+function markInstalled() {
+  installed = true;
+  installPrompt = null;
+  window.harfInstallPrompt = null;
   installButton.textContent = '✓ بازی نصب شد';
-  updateFallback();
-  if (/Edg\//.test(navigator.userAgent)) {
-    showInstallGuide('بازی نصب شد.', 'برای میانبر دسکتاپ، در edge://apps بازی را پیدا کن و Create desktop shortcut را انتخاب کن.');
-  } else if (/Chrome\//.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
-    showInstallGuide('بازی نصب شد.', 'اگر آیکن روی دسکتاپ نیست، در chrome://apps روی «الفبای کامل» راست‌کلیک کن و Create shortcut و Desktop را انتخاب کن.');
-  } else {
-    showInstallGuide('بازی نصب شده است. از آیکن برنامه برای باز کردن دوباره استفاده کن.');
-  }
+  installButton.disabled = true;
+  showInstallStatus('بازی نصب شد.');
 }
-function installHelp() {
-  const agent = navigator.userAgent;
-  if (/Firefox\//.test(agent) && !/Android/.test(agent)) {
-    showInstallGuide('در فایرفاکس ویندوز، کنار نوار آدرس روی Web Apps بزن.', 'اگر آیکن نیست، فایرفاکس را به آخرین نسخه به‌روز کن. بعد از نصب می‌توانی بازی را به نوار وظیفه سنجاق کنی.');
-  } else if (/Edg\//.test(agent)) {
-    showInstallGuide('در Edge از منوی سه‌نقطه، Apps و سپس Install this site as an app را انتخاب کن.', 'برای آیکن دسکتاپ، بعد از نصب به edge://apps برو.');
-  } else if (/iPhone|iPad|iPod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-    showInstallGuide('در Safari روی Share و سپس Add to Home Screen بزن.');
-  } else if (/Android/.test(agent)) {
-    showInstallGuide('از منوی سه‌نقطه Chrome، Install app یا Add to Home screen را انتخاب کن.');
-  } else {
-    showInstallGuide('در Chrome از منوی سه‌نقطه، Cast, save, and share و سپس Install page as app را انتخاب کن.', 'بعد از نصب، اگر آیکن روی دسکتاپ نیست، در chrome://apps روی بازی راست‌کلیک کن، Create shortcut و Desktop را انتخاب کن.');
-  }
+if (installed) {
+  installButton.textContent = '✓ بازی نصب شد';
+  installButton.disabled = true;
 }
-if (installed) installButton.textContent = '✓ بازی نصب شد';
 window.addEventListener('harf-install-ready', () => {
+  if (installed) return;
   installPrompt = window.harfInstallPrompt;
-  if (!installed) {
-    installButton.textContent = '⬇ نصب بازی';
-    if (!installGuide.hidden) showInstallGuide('نصب آماده است! دوباره روی دکمهٔ نصب بازی بزن.');
-  }
+  installStatus.hidden = true;
 });
-updateFallback();
-fallback.addEventListener('click', () => showInstallGuide('فایل ساخت آیکون ویندوز در Downloads ذخیره می‌شود. فایل را باز کن تا میانبر بازی روی دسکتاپ ساخته شود.'));
+window.addEventListener('appinstalled', markInstalled);
+
+function downloadWindowsSetup() {
+  const download = document.createElement('a');
+  download.href = './install-windows.cmd';
+  download.download = 'Harf-o-Seda-Complete-Setup.cmd';
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  showInstallStatus('فایل نصب ویندوز دانلود شد. برای ساخت آیکون بازی روی دسکتاپ، فقط فایل دانلودشده را باز کن.');
+}
 installButton.onclick = async () => {
-  if (installed) { installedMessage(); return; }
-  const prompt = installPrompt;
-  if (!prompt) {
-    if (/Chrome\//.test(navigator.userAgent) || /Edg\//.test(navigator.userAgent)) {
-      showInstallGuide('در حال آماده شدن نصب بازی هستیم. چند لحظه در این صفحه بمان و دوباره روی نصب بازی بزن.', isWindows ? 'اگر پنجرهٔ نصب آماده نشد، گزینهٔ «ساخت آیکون ویندوز» هم در بالای صفحه هست.' : '');
-    } else installHelp();
+  if (installed) return;
+  if (!installPrompt) {
+    if (isWindows) {
+      downloadWindowsSetup();
+      return;
+    }
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      showInstallStatus('در Safari روی Share و Add to Home Screen بزن.');
+    } else {
+      showInstallStatus('پنجرهٔ نصب مرورگر هنوز آماده نیست. کمی صبر کن و دوباره روی نصب بازی بزن.');
+    }
     return;
   }
+  const prompt = installPrompt;
   installPrompt = null;
   window.harfInstallPrompt = null;
   installButton.disabled = true;
   try {
     await prompt.prompt();
     const choice = await prompt.userChoice;
-    if (choice?.outcome === 'accepted') {
-      installed = true;
-      installedMessage();
-    } else {
-      installHelp();
-    }
+    if (choice?.outcome === 'accepted') markInstalled();
+    else showInstallStatus('نصب لغو شد.');
   } catch {
-    installHelp();
+    showInstallStatus('پنجرهٔ نصب باز نشد. دوباره روی نصب بازی بزن.');
   } finally {
-    installButton.disabled = false;
+    installButton.disabled = installed;
   }
 };
-document.getElementById('installClose').onclick = () => {
-  installGuide.hidden = true;
-  installButton.setAttribute('aria-expanded', 'false');
-  installButton.focus();
-};
-window.addEventListener('appinstalled', () => {
-  installed = true;
-  installPrompt = null;
-  window.harfInstallPrompt = null;
-  installedMessage();
-});
-
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline installation unavailable',error));
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(error => console.warn('Offline installation unavailable', error));
 }
   const main=document.querySelector('main'),out=document.getElementById('zoomOut'),reset=document.getElementById('zoomReset'),plus=document.getElementById('zoomIn');
   const key='harf-o-seda-kamel:pageZoom';let size=100;

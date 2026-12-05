@@ -1,7 +1,7 @@
 const cachePrefix = 'harf-o-seda-kamel-pwa-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v4';
 const gamePage = new URL('./index.html', self.registration.scope).href;
-const files = [gamePage, './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const files = [gamePage, './manifest.webmanifest?v=4', './icon-192.png?v=4', './icon-512.png?v=4'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(()=>self.skipWaiting()));
