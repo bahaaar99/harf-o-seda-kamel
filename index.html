@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حرف و صدا | الفبای کامل</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#244e9e">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e7f5fa;color:#13294b;font:18px Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;padding:24px 16px}header{display:flex;align-items:center;gap:14px;margin-bottom:18px}header span{background:#244e9e;color:white;border-radius:16px;padding:10px 17px;font-size:26px}h1,h2,p{margin:0}h1{font-size:28px}nav,.row{display:flex;gap:10px;flex-wrap:wrap}nav{margin-bottom:14px}button{font:inherit;font-weight:bold;border:0;border-radius:16px;padding:12px 16px;min-height:52px;background:#e9efff;color:#193873;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #192e50;outline-offset:3px}button[aria-pressed=true],.primary{background:#244e9e;color:#fff}nav button{flex:1;white-space:nowrap}section{background:white;border-radius:27px;padding:clamp(16px,4vw,32px);text-align:center;box-shadow:0 10px 28px #183b6815}h2{font-size:23px;margin-bottom:18px}.row{justify-content:center}.letters button{min-width:70px;font-size:30px}.display{background:#e2f6ed;border-radius:23px;margin:18px 0;padding:10px;min-height:140px;display:grid;place-content:center;gap:7px}.glyph{font-size:clamp(62px,15vw,110px);line-height:1.15;font-weight:bold;color:#125949}.vowels button,.answers button{min-width:66px;font-size:32px}.notice{margin-top:12px;line-height:1.7;color:#495a75}button:disabled{opacity:.6;cursor:default}.notice:empty{display:none}#feedback{margin:16px 0;min-height:30px;line-height:1.5;font-weight:bold}.word{font-size:34px}.picture{font-size:50px}.success{color:#125949}
 
@@ -76,7 +80,11 @@ button{max-width:100%}
   #feedback{font-size:16px;margin:9px 0;min-height:24px}
 }
 @media(max-width:365px){.letters{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.device-controls{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#e7f5fa;border-bottom:1px solid #cadde6;font:15px Tahoma,Arial,sans-serif}.device-controls button{min-height:42px;padding:7px 12px;border-radius:10px}.device-controls button[hidden],.device-controls p[hidden]{display:none!important}.device-controls p{flex-basis:100%;text-align:center;font-size:14px;line-height:1.6;max-width:660px;margin:0}main{zoom:var(--app-zoom,1);min-width:0}main .display{grid-template-columns:minmax(0,1fr);justify-items:center;overflow-wrap:anywhere}main .glyph,#typed{max-width:100%;min-width:0;overflow-wrap:anywhere}main[data-magnified="true"] .letters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
 </style>
+<div class="device-controls" aria-label="نصب و اندازهٔ صفحه">
+<button id="installApp" class="primary">⬇ نصب برنامه</button><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
+<p id="installHelp" role="status" hidden></p></div>
 <main>
 <header><span aria-hidden="true">آ</span><div><h1>حرف و صدا</h1><p class="subtitle">الفبای کامل فارسی</p></div></header>
 <nav aria-label="بخش‌های بازی">
@@ -465,5 +473,28 @@ activity.addEventListener('click', event => {
   }
 });
 render();
+</script>
+<script>
+(() => {
+  const install=document.getElementById('installApp'),help=document.getElementById('installHelp');
+  let pendingPrompt=null;
+  const standalone=window.matchMedia('(display-mode: standalone)');
+  function updateInstall(){install.hidden=standalone.matches||navigator.standalone===true;}
+  updateInstall();standalone.addEventListener?.('change',updateInstall);
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingPrompt=event;help.hidden=true;});
+  window.addEventListener('appinstalled',()=>{pendingPrompt=null;install.hidden=true;help.hidden=false;help.textContent='برنامه نصب شد.';});
+  install.addEventListener('click',async()=>{
+    if(pendingPrompt){const prompt=pendingPrompt;pendingPrompt=null;try{await prompt.prompt();await prompt.userChoice;return;}catch{}}
+    help.hidden=false;
+    const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    help.textContent=appleMobile?'در Safari از دکمهٔ اشتراک‌گذاری، Add to Home Screen را انتخاب کنید.':'در Chrome از منوی سه‌نقطه ⋮ گزینهٔ Cast, save, and share و سپس Install page as app را انتخاب کنید. اگر گزینه هنوز آماده نیست، کمی صبر کنید و دوباره امتحان کنید.';
+  });
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline setup:',error));
+  const main=document.querySelector('main'),out=document.getElementById('zoomOut'),reset=document.getElementById('zoomReset'),plus=document.getElementById('zoomIn');
+  const key='harf-o-seda-kamel:pageZoom';let size=100;
+  try{const saved=Number(localStorage.getItem(key));if(saved>=70&&saved<=150)size=saved;}catch{}
+  function setSize(value){size=Math.max(70,Math.min(150,value));main.style.setProperty('--app-zoom',size/100);main.dataset.magnified=String(size>100);reset.textContent=size.toLocaleString('fa-IR')+'٪';out.disabled=size<=70;plus.disabled=size>=150;try{localStorage.setItem(key,String(size));}catch{}}
+  out.addEventListener('click',()=>setSize(size-10));plus.addEventListener('click',()=>setSize(size+10));reset.addEventListener('click',()=>setSize(100));setSize(size);
+})();
 </script>
 </html>
