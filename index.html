@@ -333,7 +333,8 @@ function sign(value) {
   return '<span class="sign">' + value + '</span>';
 }
 const dualJoining = new Set('بپتثجچحخسشصضطظعغفقکگلمنهی');
-const shapeLabels = {isolated:'جدا',initial:'اولِ متصل',medial:'وسطِ متصل',final:'آخرِ متصل'};
+const shapeLabels = {isolated:'آخر / جدا',initial:'اول',medial:'وسط'};
+const medialGlyphs = {"پ":"ﭙ","چ":"ﭽ","ک":"ﮑ","گ":"ﮕ","ی":"ﯿ","ب":"ﺒ","ت":"ﺘ","ث":"ﺜ","ج":"ﺠ","ح":"ﺤ","خ":"ﺨ","س":"ﺴ","ش":"ﺸ","ص":"ﺼ","ض":"ﻀ","ط":"ﻄ","ظ":"ﻈ","ع":"ﻌ","غ":"ﻐ","ف":"ﻔ","ق":"ﻘ","ل":"ﻠ","م":"ﻤ","ن":"ﻨ","ه":"ﻬ"};
 let chosenForms = [];
 let pendingLetter = '';
 let editingFormIndex = -1;
@@ -380,17 +381,18 @@ function wordParts(word) {
   return word.match(/.[\p{M}]*/gu) || [];
 }
 function availableForms(character) {
-  return dualJoining.has(character) ? ['initial','medial','final','isolated'] : ['isolated','final'];
+  return dualJoining.has(character) ? ['initial','medial','isolated'] : ['isolated'];
 }
 function formGlyph(part, form) {
-  return (form === 'medial' || form === 'final' ? 'ـ' : '') + part + (form === 'initial' || form === 'medial' ? 'ـ' : '');
+  if (form === 'medial') return (medialGlyphs[part[0]] || part[0]) + part.slice(1);
+  return part + (form === 'initial' ? 'ـ' : '');
 }
 function expectedForms(word) {
   const parts = wordParts(word);
   return parts.map((part,index) => {
     const previous = index > 0 && dualJoining.has(parts[index-1][0]);
     const next = index < parts.length-1 && dualJoining.has(part[0]);
-    return previous ? (next ? 'medial' : 'final') : (next ? 'initial' : 'isolated');
+    return next ? (previous ? 'medial' : 'initial') : 'isolated';
   });
 }
 function correctForms(word, forms) {
