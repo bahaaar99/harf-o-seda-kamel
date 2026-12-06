@@ -104,6 +104,7 @@ button{max-width:100%}
 .segment .form-edit:focus-visible{outline:3px solid #244e9e}
 #typed{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:440px){.shape-key,.form-card{min-width:54px;padding:7px}.form-caption{font-size:12px}}
+.touch-pause-status{min-height:24px;margin:8px 0 5px;font-size:15px;font-weight:bold;color:#125949}.touch-pause-status.touch-paused{color:#8b5a20}.letters button:disabled,.vowels button:disabled{opacity:.55;cursor:wait}
 </style>
 <div class="device-controls" aria-label="نصب و اندازهٔ صفحه">
 <button id="installApp" type="button" class="primary">⬇ نصب بازی</button><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
@@ -338,6 +339,43 @@ let pendingLetter = '';
 let editingFormIndex = -1;
 let dictation = false;
 
+const letterPauseMs = 700;
+let letterPauseUntil = 0;
+let selectionPauseUntil = 0;
+let letterPauseTimer = null;
+
+function letterPaused() {
+  return performance.now() < letterPauseUntil;
+}
+function updateTouchPause() {
+  const status = document.getElementById('touchPauseStatus');
+  if (!status) return;
+  const paused = letterPaused();
+  document.querySelectorAll('[data-key], [data-accent], [data-edit-form]').forEach(button => {
+    button.disabled = paused;
+  });
+  status.textContent = paused ? 'کمی مکث کن…' : 'آمادهٔ حرف بعدی';
+  status.classList.toggle('touch-paused', paused);
+}
+function startLetterPause() {
+  letterPauseUntil = performance.now() + letterPauseMs;
+  clearTimeout(letterPauseTimer);
+  letterPauseTimer = setTimeout(function releaseLetterPause() {
+    const remaining = letterPauseUntil - performance.now();
+    if (remaining > 0) {
+      letterPauseTimer = setTimeout(releaseLetterPause, Math.ceil(remaining));
+      return;
+    }
+    updateTouchPause();
+  }, letterPauseMs);
+  updateTouchPause();
+}
+function resetTouchPause() {
+  letterPauseUntil = 0;
+  selectionPauseUntil = 0;
+  clearTimeout(letterPauseTimer);
+}
+
 function wordParts(word) {
   return word.match(/.[\p{M}]*/gu) || [];
 }
@@ -360,6 +398,7 @@ function correctForms(word, forms) {
   return expected.length === forms.length && expected.every((form,index) => form === forms[index]);
 }
 function resetWord() {
+  resetTouchPause();
   typed = '';
   chosenForms = [];
   pendingLetter = '';
@@ -414,6 +453,7 @@ function updateWord() {
   const check = document.querySelector('#checkWord');
   if (check) check.disabled = !typed || solved || !!pendingLetter;
   renderShapeChoices();
+  updateTouchPause();
   const freeCheck = document.getElementById('checkForms');
   if (freeCheck) freeCheck.disabled = !typed || solved || !!pendingLetter;
   for (const id of ['readWord','backspace','clearWord']) document.getElementById(id).disabled = !typed;
@@ -448,7 +488,7 @@ function render() {
       '<div class="row"><button id="guidedWords" aria-pressed="' + (practice && !dictation) + '">تمرین کلمه</button><button id="dictationWords" aria-pressed="' + dictation + '">املا</button><button id="freeWords" aria-pressed="' + !practice + '">کلمه‌سازی آزاد</button></div>' +
       (dictation ? '<p class="notice">به کلمه گوش کن و نشانه‌هاش رو انتخاب کن.</p><button class="primary" id="listenDictation">🔊 کلمهٔ املا</button>' : (practice ? '<p class="notice">این کلمه رو بساز</p><p class="target-word"><span aria-hidden="true">' + icon + '</span> ' + target + '</p>' : '') ) +
       '<div class="display"><output id="typed" class="glyph" aria-live="polite"></output><div id="segments" class="segments"></div><p id="keyboardTraceLabel" class="trace-label">روی هر نشانه بزن تا شکلش رو اصلاح کنی.</p></div>' +
-      '<div class="row letters">' + keyboard.map(key => '<button data-key="' + key + '" aria-pressed="false">' + sign(key) + '</button>').join('') + '</div><div id="shapeChoices" hidden></div>' +
+      '<p id="touchPauseStatus" class="touch-pause-status" role="status">آمادهٔ حرف بعدی</p><div class="row letters">' + keyboard.map(key => '<button data-key="' + key + '" aria-pressed="false">' + sign(key) + '</button>').join('') + '</div><div id="shapeChoices" hidden></div>' +
       '<div class="row vowels" style="margin-top:10px">' + [...marks.slice(0,3),'ّ'].map((mark,index) => '<button class="tone-' + (index === 3 ? 'shadda' : index) + '" data-accent="' + mark + '">' + sign('ـ' + mark) + '</button>').join('') + '</div>' +
       '<div class="row" style="margin:16px 0"><button id="readWord" class="primary">🔊 کلمه رو بخون</button><button id="backspace">پاک کردن آخرین حرف</button><button id="clearWord">پاک کردن همه</button></div>' +
       (practice ? '<div class="row"><button class="primary" id="checkWord">بررسی کلمه</button><button id="nextWord" hidden>کلمهٔ بعدی</button></div><p id="feedback" role="status"></p>' :
@@ -497,6 +537,7 @@ activity.addEventListener('click', event => {
   const {letter: chosen, say, mark, answer, vowel, soundKey} = button.dataset;
   if (mode === 'keyboard') {
     const {key, accent, example, form, editForm} = button.dataset;
+    if ((key || accent || form || editForm !== undefined) && letterPaused()) return;
     if (['guidedWords','dictationWords','freeWords','nextWord'].includes(button.id)) {
       if (button.id === 'nextWord') goal = (goal + 1) % goals.length;
       else { practice = button.id !== 'freeWords'; dictation = button.id === 'dictationWords'; }
@@ -523,7 +564,8 @@ activity.addEventListener('click', event => {
       return;
     }
     if (key) {
-      if (wordParts(typed).length >= 14) return;
+      if (wordParts(typed).length >= 14 || (pendingLetter && performance.now() < selectionPauseUntil)) return;
+      selectionPauseUntil = performance.now() + letterPauseMs;
       clearWordFeedback();pendingLetter = key;editingFormIndex = -1;
       updateWord();document.getElementById('shapeChoices').scrollIntoView?.({block:'nearest'});return;
     }
@@ -536,7 +578,7 @@ activity.addEventListener('click', event => {
     if (form && pendingLetter && availableForms(pendingLetter).includes(form)) {
       clearWordFeedback();
       if (editingFormIndex >= 0) chosenForms[editingFormIndex]=form;
-      else { typed += pendingLetter; chosenForms.push(form); }
+      else { typed += pendingLetter; chosenForms.push(form); startLetterPause(); }
       pendingLetter='';editingFormIndex=-1;notice.textContent='';
       updateWord();return;
     }
@@ -545,7 +587,7 @@ activity.addEventListener('click', event => {
       pendingLetter='';editingFormIndex=-1;
     }
     if (accent && typed) typed=typed.replace(/[َُِّ]$/, '')+accent;
-    if (example) {typed=example;chosenForms=expectedForms(example);}
+    if (example) {resetTouchPause();typed=example;chosenForms=expectedForms(example);}
     if (button.id === 'clearWord') resetWord();
     if (button.id === 'backspace') {typed=typed.replace(/.[َُِّ]?$/u, '');chosenForms.pop();}
     if (button.id === 'readWord') speak(({در:'دَر', سبد:'سَبَد', یخ:'یَخ', ورزش:'وَرزش'})[typed] || typed);
