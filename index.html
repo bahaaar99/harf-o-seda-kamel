@@ -340,8 +340,9 @@ function sign(value) {
   return '<span class="sign">' + value + '</span>';
 }
 const dualJoining = new Set('بپتثجچحخسشصضطظعغفقکگلمنهی');
+const distinctMedial = new Set('عغه');
 const shapeLabels = {isolated:'آخر / جدا',initial:'اول',medial:'وسط'};
-const medialGlyphs = {"پ":"ﭙ","چ":"ﭽ","ک":"ﮑ","گ":"ﮕ","ی":"ﯿ","ب":"ﺒ","ت":"ﺘ","ث":"ﺜ","ج":"ﺠ","ح":"ﺤ","خ":"ﺨ","س":"ﺴ","ش":"ﺸ","ص":"ﺼ","ض":"ﻀ","ط":"ﻄ","ظ":"ﻈ","ع":"ﻌ","غ":"ﻐ","ف":"ﻔ","ق":"ﻘ","ل":"ﻠ","م":"ﻤ","ن":"ﻨ","ه":"ﻬ"};
+const medialGlyphs = {"ع":"ﻌ","غ":"ﻐ","ه":"ﻬ"};
 let chosenForms = [];
 let editingFormIndex = -1;
 let dictation = false;
@@ -385,7 +386,13 @@ function wordParts(word) {
   return word.match(/.[\p{M}]*/gu) || [];
 }
 function availableForms(character) {
-  return dualJoining.has(character) ? ['initial','medial','isolated'] : ['isolated'];
+  if (!dualJoining.has(character)) return ['isolated'];
+  return distinctMedial.has(character) ? ['initial','medial','isolated'] : ['initial','isolated'];
+}
+function formLabel(character, form) {
+  if (form === 'initial' && !distinctMedial.has(character)) return 'اول / وسط';
+  if (form === 'isolated' && !dualJoining.has(character)) return 'جدا';
+  return shapeLabels[form];
 }
 function formGlyph(part, form) {
   if (form === 'medial') return (medialGlyphs[part[0]] || part[0]) + part.slice(1);
@@ -396,7 +403,7 @@ function expectedForms(word) {
   return parts.map((part,index) => {
     const previous = index > 0 && dualJoining.has(parts[index-1][0]);
     const next = index < parts.length-1 && dualJoining.has(part[0]);
-    return next ? (previous ? 'medial' : 'initial') : 'isolated';
+    return next ? (previous && distinctMedial.has(part[0]) ? 'medial' : 'initial') : 'isolated';
   });
 }
 function correctForms(word, forms) {
@@ -413,13 +420,13 @@ function resetWord() {
 function learnForms(character) {
   return '<div class="shape-study"><h3>شکل‌های این نشانه</h3><div class="row form-cards">' +
     availableForms(character).map(form => '<div class="form-card"><span class="form-glyph">' + formGlyph(character,form) +
-      '</span><span class="form-caption">' + shapeLabels[form] + '</span></div>').join('') + '</div></div>';
+      '</span><span class="form-caption">' + formLabel(character,form) + '</span></div>').join('') + '</div></div>';
 }
 function directKeyboard() {
   return '<div class="direct-keyboard" aria-label="کیبورد شکل‌های حروف">' +
     keyboard.map(key => '<div class="letter-family">' +
       availableForms(key).map(form => '<button type="button" class="direct-key" data-key="' + key +
-        '" data-form="' + form + '" aria-label="' + shapeLabels[form] + ' ' + key + '">' +
+        '" data-form="' + form + '" aria-label="' + formLabel(key,form) + ' ' + key + '">' +
         formGlyph(key,form) + '</button>').join('') + '</div>').join('') + '</div>';
 }
 function clearWordFeedback() {
