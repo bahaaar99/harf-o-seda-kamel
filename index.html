@@ -112,6 +112,7 @@ button{max-width:100%}
 .direct-key:disabled{opacity:.55;cursor:wait}
 .form-edit.form-edit-selected{outline:3px solid #244e9e;background:#dce9ff}
 @media(max-width:440px){.direct-keyboard{gap:5px}.letter-family{gap:3px;padding:3px}.direct-key{min-height:49px;font-size:29px}}
+.keyboard-switch{margin:14px 0 4px}.keyboard-switch button{font-size:15px;min-height:44px;flex:1 1 135px;max-width:225px}
 </style>
 <div class="device-controls" aria-label="نصب و اندازهٔ صفحه">
 <button id="installApp" type="button" class="primary">⬇ نصب بازی</button><button id="zoomOut" aria-label="کوچک کردن صفحه">−</button><button id="zoomReset" aria-label="اندازهٔ عادی">۱۰۰٪</button><button id="zoomIn" aria-label="بزرگ کردن صفحه">+</button>
@@ -346,6 +347,9 @@ const medialGlyphs = {"ع":"ﻌ","غ":"ﻐ","ه":"ﻬ"};
 let chosenForms = [];
 let editingFormIndex = -1;
 let dictation = false;
+let simpleKeyboard = false;
+const keyboardPreferenceKey = 'harf-o-seda-kamel:simpleKeyboard';
+try { simpleKeyboard = localStorage.getItem(keyboardPreferenceKey) === 'true'; } catch {}
 
 const letterPauseMs = 700;
 let letterPauseUntil = 0;
@@ -423,6 +427,10 @@ function learnForms(character) {
       '</span><span class="form-caption">' + formLabel(character,form) + '</span></div>').join('') + '</div></div>';
 }
 function directKeyboard() {
+  if (simpleKeyboard) {
+    return '<div class="row letters" aria-label="کیبورد ساده">' +
+      keyboard.map(key => '<button type="button" data-key="' + key + '">' + sign(key) + '</button>').join('') + '</div>';
+  }
   return '<div class="direct-keyboard" aria-label="کیبورد شکل‌های حروف">' +
     keyboard.map(key => '<div class="letter-family">' +
       availableForms(key).map(form => '<button type="button" class="direct-key" data-key="' + key +
@@ -452,12 +460,13 @@ function showShapeFeedback() {
   speak(messages[1]);
 }
 function updateWord() {
+  if (simpleKeyboard) chosenForms = expectedForms(typed);
   const parts = wordParts(typed);
   const preview = parts.map((part,index) => formGlyph(part,chosenForms[index] || 'isolated')).join(' ');
-  document.querySelector('#typed').textContent = !typed ? '…' : correctForms(typed,chosenForms) ? typed : preview;
+  document.querySelector('#typed').textContent = !typed ? '…' : (simpleKeyboard || correctForms(typed,chosenForms)) ? typed : preview;
   document.querySelector('#segments').innerHTML = parts.map((part,index) => {
     const vowel = part.length > 1 ? marks.indexOf(part.at(-1)) : ({ا:3,آ:3,و:4,ی:5})[part] ?? -1;
-    return '<div class="segment tone-' + vowel + '"><button class="form-edit' + (editingFormIndex === index ? ' form-edit-selected' : '') + '" data-edit-form="' + index + '" aria-pressed="' + (editingFormIndex === index) + '" aria-label="اصلاح شکل ' + part[0] + '">' + formGlyph(part,chosenForms[index] || 'isolated') + '</button>' + traceLine() + '</div>';
+    return '<div class="segment tone-' + vowel + '"><button class="form-edit' + (editingFormIndex === index ? ' form-edit-selected' : '') + '" data-edit-form="' + index + '" aria-pressed="' + (editingFormIndex === index) + '" aria-label="اصلاح شکل ' + part[0] + '">' + (simpleKeyboard ? part : formGlyph(part,chosenForms[index] || 'isolated')) + '</button>' + traceLine() + '</div>';
   }).join('');
   document.querySelector('#keyboardTraceLabel').hidden = !typed;
   const check = document.querySelector('#checkWord');
@@ -497,12 +506,13 @@ function render() {
       '<div class="row"><button id="guidedWords" aria-pressed="' + (practice && !dictation) + '">تمرین کلمه</button><button id="dictationWords" aria-pressed="' + dictation + '">املا</button><button id="freeWords" aria-pressed="' + !practice + '">کلمه‌سازی آزاد</button></div>' +
       (dictation ? '<p class="notice">به کلمه گوش کن و نشانه‌هاش رو انتخاب کن.</p><button class="primary" id="listenDictation">🔊 کلمهٔ املا</button>' : (practice ? '<p class="notice">این کلمه رو بساز</p><p class="target-word"><span aria-hidden="true">' + icon + '</span> ' + target + '</p>' : '') ) +
       '<div class="display"><output id="typed" class="glyph" aria-live="polite"></output><div id="segments" class="segments"></div><p id="keyboardTraceLabel" class="trace-label">برای اصلاح، نشانه را لمس کن و از کیبورد دوباره بنویس.</p></div>' +
+      '<div class="row keyboard-switch" aria-label="نوع کیبورد"><button type="button" id="simpleKeyboard" aria-pressed="' + simpleKeyboard + '">کیبورد ساده</button><button type="button" id="shapeKeyboard" aria-pressed="' + !simpleKeyboard + '">کیبورد شکل حروف</button></div>' +
       '<p id="touchPauseStatus" class="touch-pause-status" role="status">آمادهٔ حرف بعدی</p>' + directKeyboard() +
       '<div class="row vowels" style="margin-top:10px">' + [...marks.slice(0,3),'ّ'].map((mark,index) => '<button class="tone-' + (index === 3 ? 'shadda' : index) + '" data-accent="' + mark + '">' + sign('ـ' + mark) + '</button>').join('') + '</div>' +
       '<div class="row" style="margin:16px 0"><button id="readWord" class="primary">🔊 کلمه رو بخون</button><button id="backspace">پاک کردن آخرین حرف</button><button id="clearWord">پاک کردن همه</button></div>' +
       (practice ? '<div class="row"><button class="primary" id="checkWord">بررسی کلمه</button><button id="nextWord" hidden>کلمهٔ بعدی</button></div><p id="feedback" role="status"></p>' :
       '<p class="notice">از این کلمه‌ها هم می‌تونی کمک بگیری</p><div class="row">' +
-      examples.map(word => '<button data-example="' + word + '">' + word + '</button>').join('') + '</div><button id="checkForms" class="primary">بررسی نشانه‌ها</button><p id="feedback" role="status"></p>');
+      examples.map(word => '<button data-example="' + word + '">' + word + '</button>').join('') + '</div>' + (simpleKeyboard ? '' : '<button id="checkForms" class="primary">بررسی نشانه‌ها</button>') + '<p id="feedback" role="status"></p>');
     updateWord();
   } else {
     const [target, other] = rounds[round];
@@ -546,6 +556,17 @@ activity.addEventListener('click', event => {
   const {letter: chosen, say, mark, answer, vowel, soundKey} = button.dataset;
   if (mode === 'keyboard') {
     const {key, accent, example, form, editForm} = button.dataset;
+    if (button.id === 'simpleKeyboard' || button.id === 'shapeKeyboard') {
+      const nextMode = button.id === 'simpleKeyboard';
+      if (nextMode === simpleKeyboard) return;
+      simpleKeyboard = nextMode;
+      if (simpleKeyboard) chosenForms = expectedForms(typed);
+      editingFormIndex = -1;
+      clearWordFeedback();
+      try { localStorage.setItem(keyboardPreferenceKey, String(simpleKeyboard)); } catch {}
+      render();
+      return;
+    }
     if ((key || accent || form || editForm !== undefined) && letterPaused()) return;
     if (['guidedWords','dictationWords','freeWords','nextWord'].includes(button.id)) {
       if (button.id === 'nextWord') goal = (goal + 1) % goals.length;
@@ -562,8 +583,8 @@ activity.addEventListener('click', event => {
       const sameWord = spelling(typed) === spelling(target) && (!/[َُِّ]/.test(typed) || typed === target);
       const spellingOk = button.id === 'checkForms' || sameWord;
       const feedback = document.getElementById('feedback');
-      if (spellingOk && !correctForms(typed,chosenForms)) { showShapeFeedback(); return; }
-      solved = spellingOk && correctForms(typed,chosenForms);
+      if (spellingOk && !simpleKeyboard && !correctForms(typed,chosenForms)) { showShapeFeedback(); return; }
+      solved = spellingOk && (simpleKeyboard || correctForms(typed,chosenForms));
       feedback.textContent = messages[solved ? 0 : 1];
       feedback.classList.toggle('success', solved);
       const next = document.getElementById('nextWord');
@@ -572,7 +593,7 @@ activity.addEventListener('click', event => {
       speak(messages[solved ? 0 : 1]);
       return;
     }
-    if (key && form && keyboard.includes(key) && availableForms(key).includes(form)) {
+    if (key && keyboard.includes(key) && (simpleKeyboard || availableForms(key).includes(form))) {
       const parts = wordParts(typed);
       if (editingFormIndex < 0 && parts.length >= 14) return;
       clearWordFeedback();
@@ -580,11 +601,11 @@ activity.addEventListener('click', event => {
         const previous = parts[editingFormIndex];
         if (!previous) { editingFormIndex = -1; updateWord(); return; }
         parts[editingFormIndex] = key + (previous[0] === key ? previous.slice(1) : '');
-        chosenForms[editingFormIndex] = form;
+        if (!simpleKeyboard) chosenForms[editingFormIndex] = form;
         typed = parts.join('');
       } else {
         typed += key;
-        chosenForms.push(form);
+        if (!simpleKeyboard) chosenForms.push(form);
       }
       editingFormIndex = -1;
       notice.textContent = '';
